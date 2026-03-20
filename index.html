@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CR STORES - Billing & Inventory</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main>
+      <!-- Login -->
+      <section id="loginView" class="view">
+        <div class="authCard">
+          <div class="brand">
+            <div class="brandMark">CR</div>
+            <div class="brandText">
+              <div class="brandTitle">CR STORES</div>
+              <div class="brandSub">Billing & Inventory</div>
+            </div>
+          </div>
+
+          <h2 class="authTitle">Login</h2>
+
+          <div class="formGrid">
+            <label class="field">
+              <span>Username</span>
+              <input id="loginUsername" type="text" autocomplete="username" />
+            </label>
+            <label class="field">
+              <span>Password</span>
+              <input id="loginPassword" type="password" autocomplete="current-password" />
+            </label>
+          </div>
+
+          <button id="btnLogin" class="btn btnPrimary btnBlock">Login</button>
+          <p class="helpText">
+            Default admin: <code>admin</code> / <code>admin</code>
+          </p>
+        </div>
+      </section>
+
+      <!-- App -->
+      <section id="appView" class="view hidden">
+        <header class="topbar">
+          <div class="topbarLeft">
+            <div class="brandMini">
+              <div class="brandMiniTitle" id="shopNameHeader">CR STORES</div>
+              <div class="brandMiniAddr" id="shopAddrHeader">Nangupatti, PDK</div>
+            </div>
+          </div>
+          <div class="topbarCenter">
+            <div class="topbarLine" id="topbarDateTime">--</div>
+            <div class="topbarLine small" id="topbarBillMeta">--</div>
+          </div>
+          <div class="topbarRight">
+            <div class="userChip">
+              <span class="dot" id="userDot"></span>
+              <span id="userNameChip">User</span>
+              <span class="sep">|</span>
+              <span id="userRoleChip" class="small">role</span>
+            </div>
+            <button id="btnLogout" class="btn btnGhost btnSmall">Logout</button>
+          </div>
+        </header>
+
+        <div class="layout">
+          <!-- Side nav -->
+          <nav class="sideNav">
+            <button class="navItem" data-section="billingView" id="navBilling">Billing</button>
+            <button class="navItem" data-section="inventoryView" id="navInventory">Inventory</button>
+            <button class="navItem" data-section="customersView" id="navCustomers">Customers</button>
+            <button class="navItem hidden" data-section="employeesView" id="navEmployees">Employees</button>
+            <button class="navItem" data-section="reportsView" id="navReports">Reports</button>
+            <button class="navItem" data-section="settingsView" id="navSettings">Settings</button>
+          </nav>
+
+          <!-- Content -->
+          <section class="content">
+            <!-- Billing -->
+            <div id="billingView" class="sectionView">
+              <div class="sectionHeader">
+                <div>
+                  <h2>Billing</h2>
+                  <div class="muted">Tap items to add into cart.</div>
+                </div>
+                <div class="sectionHeaderActions">
+                  <button id="btnNewBill" class="btn btnGhost">New Bill</button>
+                </div>
+              </div>
+
+              <div class="grid2">
+                <div class="card">
+                  <div class="cardHeader">
+                    <div>
+                      <div class="cardTitle">Quick Items</div>
+                      <div class="muted small">Common items pre-loaded</div>
+                    </div>
+                  </div>
+                  <div id="quickProductsGrid" class="quickGrid"></div>
+                </div>
+
+                <div class="card">
+                  <div class="cardHeader">
+                    <div class="cardTitle">Search & Add</div>
+                    <div class="muted small">English / Tamil / Tanglish</div>
+                  </div>
+                  <div class="searchRow">
+                    <input id="productSearchInput" type="text" placeholder="Type Milk, Soap, Tomato... or Tanglish" />
+                    <button id="btnSearchAddFirst" class="btn btnPrimary">Add</button>
+                  </div>
+                  <div id="productSearchResults" class="listResults"></div>
+                </div>
+              </div>
+
+              <div class="card mt16">
+                <div class="cardHeader">
+                  <div class="cardTitle">Cart</div>
+                  <div class="sectionHeaderActions">
+                    <button id="btnClearCart" class="btn btnDanger btnSmall">Clear Cart</button>
+                  </div>
+                </div>
+
+                <div class="cartTableWrap">
+                  <table class="table cartTable">
+                    <thead>
+                      <tr>
+                        <th style="width: 52%">Item</th>
+                        <th style="width: 12%" class="right">Qty</th>
+                        <th style="width: 18%" class="right">Rate</th>
+                        <th style="width: 18%" class="right">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cartTableBody"></tbody>
+                  </table>
+                  <div id="cartEmpty" class="emptyState hidden">
+                    Cart is empty. Tap quick items or search to add.
+                  </div>
+                </div>
+
+                <div class="totals">
+                  <div class="totalsRow">
+                    <div class="totalsLabel">Sub Total</div>
+                    <div class="totalsValue" id="subTotalValue">0</div>
+                  </div>
+                  <div class="totalsRow">
+                    <div class="totalsLabel">Grand Total</div>
+                    <div class="totalsValue totalStrong" id="grandTotalValue">0</div>
+                  </div>
+                  <div class="totalsActions">
+                    <button id="btnPayQr" class="btn btnPrimary btnWide">
+                      Pay (QR)
+                    </button>
+                    <button id="btnPrintBill" class="btn btnSuccess btnWide">
+                      Print Bill
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card mt16">
+                <div class="cardHeader">
+                  <div class="cardTitle">Customer (Optional)</div>
+                </div>
+                <div class="customerRow">
+                  <select id="customerSelect" class="select">
+                    <option value="">Walk-in</option>
+                  </select>
+                  <button id="btnOpenCustomerQuick" class="btn btnGhost btnSmall">Add Customer</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inventory -->
+            <div id="inventoryView" class="sectionView hidden">
+              <div class="sectionHeader">
+                <div>
+                  <h2>Inventory</h2>
+                  <div class="muted">Add/edit products and stock.</div>
+                </div>
+                <div class="sectionHeaderActions">
+                  <button id="btnAddProduct" class="btn btnPrimary">Add Product</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="cardHeader">
+                  <div class="cardTitle">Products</div>
+                  <div class="muted small">Stored with Tamil for printing</div>
+                </div>
+                <div class="tableTools">
+                  <input id="inventorySearchInput" type="text" placeholder="Search by name (English/Tamil/Tanglish)" />
+                </div>
+                <div class="cartTableWrap">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th style="width: 45%">Name</th>
+                        <th style="width: 14%" class="right">Price</th>
+                        <th style="width: 14%" class="right">Stock</th>
+                        <th style="width: 18%" class="right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Customers -->
+            <div id="customersView" class="sectionView hidden">
+              <div class="sectionHeader">
+                <div>
+                  <h2>Customers</h2>
+                  <div class="muted">Manage customer records.</div>
+                </div>
+                <div class="sectionHeaderActions">
+                  <button id="btnAddCustomer" class="btn btnPrimary">Add Customer</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="cardHeader">
+                  <div class="cardTitle">Customer List</div>
+                </div>
+                <div class="cartTableWrap">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th style="width: 34%">Name</th>
+                        <th style="width: 18%">Phone</th>
+                        <th style="width: 18%">Notes</th>
+                        <th style="width: 15%" class="right">Bills</th>
+                        <th style="width: 15%" class="right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="customersTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Employees -->
+            <div id="employeesView" class="sectionView hidden">
+              <div class="sectionHeader">
+                <div>
+                  <h2>Employees</h2>
+                  <div class="muted">Manage employee accounts.</div>
+                </div>
+                <div class="sectionHeaderActions">
+                  <button id="btnAddEmployee" class="btn btnPrimary">Add Employee</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="cardHeader">
+                  <div class="cardTitle">Employee Accounts</div>
+                </div>
+                <div class="cartTableWrap">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th style="width: 30%">Username</th>
+                        <th style="width: 30%">Name</th>
+                        <th style="width: 15%">Role</th>
+                        <th style="width: 15%" class="right">Status</th>
+                        <th style="width: 10%" class="right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="employeesTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reports -->
+            <div id="reportsView" class="sectionView hidden">
+              <div class="sectionHeader">
+                <div>
+                  <h2>Reports</h2>
+                  <div class="muted">Daily & monthly sales.</div>
+                </div>
+              </div>
+
+              <div class="grid2">
+                <div class="card">
+                  <div class="cardHeader">
+                    <div class="cardTitle">Daily Sales</div>
+                  </div>
+                  <div class="reportMeta">
+                    <label class="field small">
+                      <span>Date</span>
+                      <input id="dailyDateInput" type="date" />
+                    </label>
+                    <button id="btnLoadDailyReport" class="btn btnPrimary btnSmall">Load</button>
+                  </div>
+                  <div id="dailyReportBox" class="reportBox"></div>
+                </div>
+
+                <div class="card">
+                  <div class="cardHeader">
+                    <div class="cardTitle">Monthly Sales</div>
+                  </div>
+                  <div class="reportMeta">
+                    <label class="field small">
+                      <span>Month</span>
+                      <input id="monthlyMonthInput" type="month" />
+                    </label>
+                    <button id="btnLoadMonthlyReport" class="btn btnPrimary btnSmall">Load</button>
+                  </div>
+                  <div id="monthlyReportBox" class="reportBox"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Settings -->
+            <div id="settingsView" class="sectionView hidden">
+              <div class="sectionHeader">
+                <div>
+                  <h2>Settings</h2>
+                  <div class="muted">Shop details, QR and thermal print settings.</div>
+                </div>
+              </div>
+
+              <div class="grid2">
+                <div class="card">
+                  <div class="cardHeader">
+                    <div class="cardTitle">Shop Info</div>
+                  </div>
+                  <div class="formGrid">
+                    <label class="field">
+                      <span>Shop Name</span>
+                      <input id="shopNameInput" type="text" />
+                    </label>
+                    <label class="field">
+                      <span>Address</span>
+                      <input id="shopAddressInput" type="text" />
+                    </label>
+                    <label class="field">
+                      <span>Phone</span>
+                      <input id="shopPhoneInput" type="text" />
+                    </label>
+                  </div>
+
+                  <div class="cardHeader mt16">
+                    <div class="cardTitle">UPI / QR Pay</div>
+                    <div class="muted small">Used for Pay (QR) and bill QR</div>
+                  </div>
+                  <div class="formGrid">
+                    <label class="field">
+                      <span>UPI ID</span>
+                      <input id="upiIdInput" type="text" placeholder="name@bank" />
+                    </label>
+                    <label class="field">
+                      <span>Merchant Name (optional)</span>
+                      <input id="upiMerchantInput" type="text" />
+                    </label>
+                    <label class="field">
+                      <span>UPI Note (optional)</span>
+                      <input id="upiNoteInput" type="text" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="cardHeader">
+                    <div class="cardTitle">Print Options</div>
+                  </div>
+                  <div class="formGrid">
+                    <label class="field">
+                      <span>Font Size</span>
+                      <select id="printFontSizeInput" class="select">
+                        <option value="12">12</option>
+                        <option value="13" selected>13</option>
+                        <option value="14">14</option>
+                      </select>
+                    </label>
+                    <label class="field row">
+                      <span>Show English Name</span>
+                      <input id="printShowEnglishInput" type="checkbox" />
+                    </label>
+                    <label class="field row">
+                      <span>Show QR on Bill</span>
+                      <input id="printShowQrInput" type="checkbox" checked />
+                    </label>
+                    <label class="field row">
+                      <span>Show Customer Name</span>
+                      <input id="printShowCustomerInput" type="checkbox" />
+                    </label>
+                  </div>
+
+                  <div class="cardHeader mt16">
+                    <div class="cardTitle">Tamil Footer Quote</div>
+                    <div class="muted small">This prints at the bottom</div>
+                  </div>
+                  <label class="field">
+                    <span>Tamil Quote (you can add multiple lines)</span>
+                    <textarea id="footerQuoteInput" rows="4"></textarea>
+                  </label>
+
+                  <div class="actionsRow mt16">
+                    <button id="btnSaveSettings" class="btn btnSuccess btnWide">Save Settings</button>
+                    <button id="btnResetAllData" class="btn btnDanger btnWide">Reset Data (Admin)</button>
+                  </div>
+
+                  <div class="helpText">
+                    Thermal printing requires the printer to be set as default. Browser silent auto-print is not guaranteed on all browsers.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Mobile bottom nav -->
+        <nav class="bottomNav">
+          <button class="navItem" data-section="billingView">Bill</button>
+          <button class="navItem" data-section="inventoryView">Stock</button>
+          <button class="navItem" data-section="customersView">Customers</button>
+          <button class="navItem hidden" data-section="employeesView">Team</button>
+          <button class="navItem" data-section="reportsView">Reports</button>
+          <button class="navItem" data-section="settingsView">Settings</button>
+        </nav>
+      </section>
+
+      <!-- Toast -->
+      <div id="toastContainer" class="toastContainer" aria-live="polite"></div>
+
+      <!-- Product Modal -->
+      <div id="productModal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modalCard">
+          <div class="modalHeader">
+            <div class="modalTitle" id="productModalTitle">Add Product</div>
+            <button class="modalClose" data-close="productModal" aria-label="Close">×</button>
+          </div>
+          <div class="formGrid">
+            <label class="field">
+              <span>Product Name (English/Tanglish)</span>
+              <input id="productNameEnInput" type="text" placeholder="e.g., milk / milk (Tamil letters too)" />
+            </label>
+            <label class="field">
+              <span>Product Name (Tamil) - used in print</span>
+              <input id="productNameTaInput" type="text" />
+            </label>
+            <label class="field">
+              <span>Category</span>
+              <input id="productCategoryInput" type="text" placeholder="Grocery / Stationery / Others" />
+            </label>
+            <label class="field">
+              <span>Price</span>
+              <input id="productPriceInput" type="number" min="0" step="1" />
+            </label>
+            <label class="field">
+              <span>Stock Qty</span>
+              <input id="productStockInput" type="number" min="0" step="1" />
+            </label>
+          </div>
+          <div class="actionsRow">
+            <button id="btnSaveProduct" class="btn btnSuccess btnWide">Save</button>
+            <button class="btn btnGhost btnWide" data-close="productModal">Cancel</button>
+          </div>
+          <div class="helpText" id="productModalHelp">
+            Typing in English/Tanglish will auto-suggest Tamil. You can edit Tamil manually.
+          </div>
+        </div>
+      </div>
+
+      <!-- Customer Modal -->
+      <div id="customerModal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modalCard">
+          <div class="modalHeader">
+            <div class="modalTitle" id="customerModalTitle">Add Customer</div>
+            <button class="modalClose" data-close="customerModal" aria-label="Close">×</button>
+          </div>
+          <div class="formGrid">
+            <label class="field">
+              <span>Customer Name</span>
+              <input id="customerNameInput" type="text" />
+            </label>
+            <label class="field">
+              <span>Phone</span>
+              <input id="customerPhoneInput" type="text" />
+            </label>
+            <label class="field">
+              <span>Notes</span>
+              <input id="customerNotesInput" type="text" />
+            </label>
+          </div>
+          <div class="actionsRow">
+            <button id="btnSaveCustomer" class="btn btnSuccess btnWide">Save</button>
+            <button class="btn btnGhost btnWide" data-close="customerModal">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Employee Modal -->
+      <div id="employeeModal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modalCard">
+          <div class="modalHeader">
+            <div class="modalTitle" id="employeeModalTitle">Add Employee</div>
+            <button class="modalClose" data-close="employeeModal" aria-label="Close">×</button>
+          </div>
+          <div class="formGrid">
+            <label class="field">
+              <span>Username</span>
+              <input id="employeeUsernameInput" type="text" />
+            </label>
+            <label class="field">
+              <span>Display Name</span>
+              <input id="employeeNameInput" type="text" />
+            </label>
+            <label class="field">
+              <span>Password</span>
+              <input id="employeePasswordInput" type="password" placeholder="Set password" />
+            </label>
+            <label class="field">
+              <span>Role</span>
+              <select id="employeeRoleInput" class="select">
+                <option value="employee" selected>employee</option>
+              </select>
+            </label>
+            <label class="field row">
+              <span>Active</span>
+              <input id="employeeActiveInput" type="checkbox" checked />
+            </label>
+          </div>
+          <div class="actionsRow">
+            <button id="btnSaveEmployee" class="btn btnSuccess btnWide">Save</button>
+            <button class="btn btnGhost btnWide" data-close="employeeModal">Cancel</button>
+          </div>
+          <div class="helpText">Employees can only see their own sales in Reports and cannot edit Inventory.</div>
+        </div>
+      </div>
+
+      <!-- QR Modal -->
+      <div id="qrModal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modalCard">
+          <div class="modalHeader">
+            <div class="modalTitle">Pay (QR)</div>
+            <button class="modalClose" data-close="qrModal" aria-label="Close">×</button>
+          </div>
+          <div class="qrBox">
+            <div class="muted small">Scan QR to pay</div>
+            <div id="qrContainer" class="qrContainer"></div>
+            <div class="qrMeta">
+              <div><span class="muted small">UPI:</span> <span id="qrUpiText">--</span></div>
+            </div>
+          </div>
+          <div class="actionsRow">
+            <button id="btnConfirmPaid" class="btn btnSuccess btnWide">Paid & Print</button>
+            <button class="btn btnGhost btnWide" data-close="qrModal">Close</button>
+          </div>
+          <div class="helpText">Tip: In kiosk mode / printer default settings, printing can be near-silent.</div>
+        </div>
+      </div>
+
+      <!-- Hidden Print Area -->
+      <div id="printArea" class="printArea" aria-hidden="true">
+        <div class="printPaper" id="printPaper">
+          <div class="printHeader">
+            <div class="printShopName" id="printShopName">CR STORES</div>
+            <div class="printShopAddr" id="printShopAddr">Nangupatti, PDK</div>
+            <div class="printShopPhone" id="printShopPhone">Ph +91 9876543210</div>
+            <div class="printBillMeta" id="printBillMeta">Bill # - Date</div>
+          </div>
+
+          <div class="printCustomer" id="printCustomerLine" style="display:none;">
+            Customer: <span id="printCustomerName">--</span>
+          </div>
+
+          <div class="printItems">
+            <div class="printCols printColsHead">
+              <div class="colItem">Item</div>
+              <div class="colQty right">Qty</div>
+              <div class="colRate right">Rate</div>
+              <div class="colAmt right">Amount</div>
+            </div>
+            <div id="printItemsBody" class="printItemsBody"></div>
+          </div>
+
+          <div class="printTotals">
+            <div class="printTotalRow">
+              <span>Sub Total</span>
+              <span class="right" id="printSubTotal">0</span>
+            </div>
+            <div class="printTotalRow strong">
+              <span>Grand Total</span>
+              <span class="right" id="printGrandTotal">0</span>
+            </div>
+          </div>
+
+          <div class="printPayment">
+            <div class="small">Payment: <span id="printPaymentMode">UPI / QR</span></div>
+            <div id="printQrWrap" class="printQrWrap" style="display:none;">
+              <div class="small">Scan & Pay</div>
+              <div id="printQr" class="printQr"></div>
+            </div>
+          </div>
+
+          <div class="printFooterQuote">
+            <div class="printQuoteLine" id="printFooterQuote">--</div>
+            <div class="printThanks small">நன்றி / Thank you</div>
+          </div>
+        </div>
+      </div>
+
+      <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+      <script src="./app.js"></script>
+    </main>
+  </body>
+</html>
+
